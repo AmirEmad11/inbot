@@ -1,0 +1,51 @@
+version: "3.9"
+
+networks:
+  instanet:
+    driver: bridge
+
+services:
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: instabot:latest
+    container_name: instabot_web
+    restart: always
+
+    command: >
+      streamlit run instagram_automation/streamlit_app.py
+        --server.port 8081
+        --server.address 0.0.0.0
+        --server.headless true
+        --browser.gatherUsageStats false
+
+    ports:
+      - "${PORT:-8081}:8081"
+
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PLAYWRIGHT_BROWSERS_PATH=/home/botuser/.playwright
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+      - DATA_DIR=/app/data
+
+    volumes:
+      - ./data:/app/data
+
+    networks:
+      - instanet
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "7"

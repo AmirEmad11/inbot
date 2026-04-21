@@ -1,0 +1,34 @@
+Prompt: Comprehensive Fix for Instagram Automation Bot
+Context:
+I am building an Instagram Bot (Playwright + Streamlit + Python). Current status: The bot CAN scrape comments from the VPS, but it is extremely slow (taking 40+ minutes) and the Streamlit UI is crashing with connection errors and infinite warnings.
+
+Required Tasks:
+
+1. Fix Streamlit UI (Accessibility & Stability):
+
+Locate the st.checkbox in streamlit_app.py (specifically around line 1462).
+
+Fix: Replace empty labels "" with a non-empty string like "Select" and ensure label_visibility="collapsed" is used. This is to stop the infinite LOGGER.warning spam that is crashing the terminal.
+
+Optimization: Ensure the loop generating these checkboxes is limited or paginated to prevent UI lag.
+
+2. Optimize Scraping Speed (The 40-Minute Fix):
+
+Resource Interception: Modify session_manager.py to abort loading of images, fonts, and media files using page.route. This should make page loading 10x faster.
+
+Stealth Implementation: Inject a script to set navigator.webdriver = undefined and match the User-Agent (iPhone 15) with the correct platform (e.g., MacIntel or Win32) to prevent "Shadow Throttling" by Instagram.
+
+Timeouts & Selectors: Review the comment-loading logic. Replace long time.sleep() with dynamic page.wait_for_selector() with a reasonable timeout (max 5-10 seconds).
+
+3. Robust Session Injection:
+
+Refine the "Paste Cookies" logic. The bot must accept a JSON array of cookies, normalize them for Playwright's storage_state format, and save them to /opt/instabot/data/sessions/{username}/session.json.
+
+Add a "Pre-flight check": Before starting the task, the bot should quickly visit instagram.com to verify the session is still valid. If not, it should alert the user in the UI.
+
+4. Error Handling & Logs:
+
+Clean up the terminal output. Only log essential bot actions (e.g., "Page loaded", "10 comments scraped") to prevent the Docker logs from bloating and closing the connection.
+
+Output:
+Please provide the updated streamlit_app.py (relevant sections) and the optimized session_manager.py.

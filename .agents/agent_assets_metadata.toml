@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ytvNO5GKL23UU0IIGvjuU"
+uri = "file://instagram-bot/Instagram-Lead-Bot/instabot_deploy.zip"
+type = "unspecified"
+title = "instabot_deploy.zip — كل ملفات النشر"
+
+[[outputs]]
+id = "WWCJsH-I43hry5RZd00e2"
+uri = "file://bot_files_updated.zip"
+type = "unspecified"
+title = "الملفات الثلاثة المعدّلة (ZIP)"

@@ -1,0 +1,57 @@
+Prompt: Optimization for Playwright Performance on Low-Resource VPS
+Context:
+My Instagram Bot (Playwright + Streamlit) is running perfectly on Replit but experiencing significant slowness and "hanging" at the check_login stage when deployed on a VPS (Docker). It seems the VPS resources (CPU/RAM) or the Network Latency are causing Playwright to struggle with Instagram's heavy scripts.
+
+Objective:
+Optimize session_manager.py and the Playwright launch configuration to be as "lightweight" as possible for a server environment.
+
+Tasks:
+
+1. Optimized Browser Launch (Low-Resource Mode):
+
+In browser.launch, add these specific flags to the args list to reduce CPU/RAM usage:
+
+--disable-gpu
+
+--disable-dev-shm-usage
+
+--no-sandbox
+
+--disable-setuid-sandbox
+
+--no-first-run
+
+--no-zygote
+
+--single-process (Only if it helps stability on 1-core CPUs).
+
+2. Context & Mobile Emulation Fix:
+
+Ensure browser.new_context is strictly emulating a mobile device to trigger Instagram's lighter mobile web version.
+
+Set: viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True.
+
+Add a consistent User-Agent that matches the navigator.platform (iPhone/MacIntel) to avoid being flagged as a bot.
+
+3. Network & Content Interception (Critical):
+
+Implement a more aggressive page.route interception to block NOT ONLY images/media but also:
+
+Third-party analytics/trackers (e.g., Facebook Pixel, Google Analytics).
+
+External fonts and CSS files that aren't essential for comment scraping.
+
+Why: This reduces the number of network requests from 100+ to less than 10 per page load.
+
+4. Check-Login Optimization:
+
+Instead of waiting for the full page to load during check_login, use wait_until='domcontentloaded' or wait_until='commit' to speed up the verification process.
+
+Set a strict timeout (e.g., 15-20 seconds) for the login check so the bot doesn't hang indefinitely if the IP is throttled.
+
+5. Clean Logs (IO Efficiency):
+
+Ensure the bot doesn't log every single network request, as writing to Docker logs on a VPS can create an IO bottleneck.
+
+Output:
+Please provide the optimized launch_browser and get_context functions for session_manager.py.
